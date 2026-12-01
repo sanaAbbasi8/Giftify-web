@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Giftify</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Giftify: personalised gifts in Pakistan with Cash on Delivery.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Dancing+Script:wght@700&family=Noto+Nastaliq+Urdu:wght@500&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: plum hero with a live "gift tag" name preview, then a calm, light shop. Single light theme by design. */
+:root{
+  color-scheme:light;
+  --ink:#24102f; --muted:#6a5874; --paper:#fffafb; --surface:#ffffff; --line:#efe1ea;
+  --rani:#c2145c; --rani-dark:#9c0d48; --blush:#fdeaf2;
+  --marigold:#ffb320; --marigold-soft:#fff2d4;
+  --plum:#2a0f38; --plum-2:#431957; --leaf:#0f7a5c; --leaf-soft:#e4f5ee; --error:#b3123a;
+  --font-display:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
+  --font-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius:18px; --shadow:0 18px 40px -22px rgba(42,15,56,.35);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:60}
+h1,h2,h3{font-family:var(--font-display);line-height:1.12;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);font-weight:800}
+h2{font-size:clamp(1.55rem,3vw,2.2rem);font-weight:700}
+h3{font-size:1.08rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.4}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+main:focus{outline:none}
+.wrap{width:100%;max-width:1212px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 24px;border-radius:999px;border:1.5px solid transparent;font-weight:700;text-decoration:none;text-align:center;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn-primary{background:var(--rani);color:#fff;box-shadow:0 12px 24px -12px rgba(194,20,92,.75)}
+.btn-primary:hover{background:var(--rani-dark)}
+.btn-gold{background:var(--marigold);color:var(--plum);box-shadow:0 12px 26px -12px rgba(255,179,32,.8)}
+.btn-gold:hover{background:#ffc24a}
+.btn-line{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.btn-line:hover{border-color:var(--ink)}
+.btn-ghost{border-color:rgba(255,255,255,.35);color:#fff;background:transparent}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.btn-wa{background:var(--leaf);color:#fff}
+.btn-wa:hover{background:#0b644a}
+.btn-block{width:100%}
+.btn-sm{min-height:40px;padding:7px 16px;font-size:.88rem}
+.link-btn{background:none;border:0;padding:4px 0;color:var(--rani);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* Header */
+.topbar{background:var(--plum);color:#fbe9ff;font-size:.8rem;text-align:center;padding:7px 0;font-weight:500}
+.header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(255,250,251,.93);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header .wrap{display:flex;align-items:center;gap:18px;height:68px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:var(--font-display);font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+.logo svg{width:34px;height:34px}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:9px 15px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.94rem;transition:background .2s,color .2s}
+.nav a:hover{background:var(--blush)}
+.nav a[aria-current="page"]{background:var(--plum);color:#fff}
+.tools{display:flex;gap:8px}
+.icon-btn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);text-decoration:none;transition:border-color .2s,transform .2s}
+.icon-btn:hover{border-color:var(--ink);transform:translateY(-1px)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--rani);color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center;border:2px solid var(--paper)}
+.badge.bump{animation:bump .45s ease}
+@keyframes bump{40%{transform:scale(1.4)}}
+.menu-btn{display:none}
+
+/* Hero */
+.hero{background:radial-gradient(900px 480px at 88% 8%,rgba(194,20,92,.5),transparent 62%),radial-gradient(700px 420px at 0% 110%,rgba(255,179,32,.22),transparent 60%),var(--plum);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:52px;align-items:center;padding-block:40px 52px}
+.hero-copy{display:grid;gap:22px;justify-items:start;min-width:0;animation:rise .7s ease both}
+.urdu{font-family:'Noto Nastaliq Urdu',serif;color:var(--marigold);font-size:1.4rem;line-height:2.1}
+.hero h1 em{font-style:normal;color:var(--marigold)}
+.hero-copy > p.lead{color:#e9d8f0;font-size:1.1rem;max-width:48ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-points{display:flex;flex-wrap:wrap;gap:10px 22px;list-style:none;margin:4px 0 0;padding:0;font-size:.9rem;color:#f4e8f8}
+.hero-points li{display:flex;gap:7px;align-items:center}
+.hero-points .icon{color:var(--marigold)}
+.studio{width:100%;max-width:420px;justify-self:center;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;animation:rise .7s .12s ease both}
+.studio-art{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.65);aspect-ratio:1;background:#f6dbe6}
+.live-flag{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.92);color:var(--plum);font-size:.76rem;font-weight:800;padding:6px 12px;border-radius:99px;display:flex;align-items:center;gap:7px}
+.live-flag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--leaf);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.gift-tag{position:relative;display:flex;align-items:center;gap:10px;background:var(--marigold-soft);color:var(--plum);padding:10px 16px 10px 48px;clip-path:polygon(24px 0,100% 0,100% 100%,24px 100%,0 50%)}
+.gift-tag::before{content:"";position:absolute;left:22px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--plum)}
+.gift-tag label{font-family:var(--font-display);font-weight:800}
+.gift-tag input[type=text]{flex:1 1 0;width:100%;min-width:0;min-height:40px;background:transparent;border:0;border-radius:0;border-bottom:2px dashed rgba(42,15,56,.4);font-family:'Dancing Script',cursive;font-size:1.55rem;font-weight:700;padding:0 2px;box-shadow:none}
+.gift-tag input[type=text]:focus{outline:none;border-bottom-color:var(--rani);box-shadow:none}
+.gift-tag:focus-within{background:#fff}
+.studio-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.studio-row .btn{flex:1 0 100%;margin-top:4px}
+.studio-row .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.studio-row .chip[aria-pressed="true"]{background:#fff;color:var(--plum);border-color:#fff}
+@keyframes rise{from{transform:translateY(16px);opacity:.2}to{transform:none;opacity:1}}
+
+/* Sections */
+.section{padding-block:60px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.section-head p{color:var(--muted);margin-top:6px}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.cat{display:grid;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;padding:0;text-align:left;transition:transform .25s,box-shadow .25s}
+.cat:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.cat .art{aspect-ratio:1.25}
+.cat span{padding:11px 14px 13px;font-weight:700;line-height:1.3}
+.cat small{display:block;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:.88rem;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:#fff}
+
+/* Product cards */
+.art{display:block;width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.card-img{display:block;overflow:hidden;aspect-ratio:1}
+.card-img .art{transition:transform .5s ease}
+.card:hover .card-img .art{transform:scale(1.07)}
+.card-body{display:flex;flex-direction:column;gap:5px;padding:14px 15px 16px;flex:1}
+.card-cat{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{color:var(--rani)}
+.card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.price{font-family:var(--font-display);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* How it works */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:grid;gap:8px;align-content:start}
+.step-n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--marigold);font-family:var(--font-display);font-weight:800;margin-bottom:6px}
+.steps p,.muted{color:var(--muted)}
+.band{background:var(--blush);border-radius:26px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}
+.band p{color:var(--muted);margin-top:8px;max-width:52ch}
+
+/* Shop */
+.page{padding-block:36px 0}
+.page-title{margin-bottom:22px}
+.page-title p{color:var(--muted);margin-top:8px;max-width:62ch}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;margin-bottom:14px}
+.search{position:relative}
+.search .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-left:46px}
+input[type=text],input[type=search],input[type=tel],select,textarea{width:100%;min-height:48px;padding:11px 15px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.search input{border-radius:999px;padding-left:46px}
+input[type=text]:focus,input[type=search]:focus,input[type=tel]:focus,select:focus,textarea:focus{outline:none;border-color:var(--rani);box-shadow:0 0 0 4px rgba(194,20,92,.12)}
+.toolbar select{border-radius:999px;width:auto;max-width:100%}
+.result-line{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 14px;color:var(--muted);font-size:.9rem}
+.empty{text-align:center;padding:56px 20px;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);display:grid;gap:12px;justify-items:center}
+
+/* Product detail */
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:.86rem;color:var(--muted);margin-bottom:18px}
+.detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:start}
+.detail-media{position:sticky;top:calc(88px + env(safe-area-inset-top,0px))}
+.detail-art{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1}
+.note{font-size:.84rem;color:var(--muted);margin-top:10px;text-align:center}
+.detail-info{display:grid;gap:18px;min-width:0}
+.detail-info h1{font-size:clamp(1.8rem,3.5vw,2.5rem)}
+.detail-info .price{font-size:1.75rem;color:var(--rani)}
+.field{display:grid;gap:7px;min-width:0;align-content:start}
+.label{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:10px}
+.label .count,.label .opt{font-weight:500;color:var(--muted)}
+.help{font-size:.83rem;color:var(--muted)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px;font-weight:700;font-size:.9rem}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #d8c7d3;transition:transform .2s,box-shadow .2s}
+.swatch:hover{transform:scale(1.1)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.buy-row{display:flex;gap:12px;flex-wrap:wrap}
+.buy-row .btn{flex:1 1 170px}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);padding:3px;width:max-content}
+.stepper button{width:38px;height:38px;border-radius:50%;border:0;background:var(--blush);font-size:1.25rem;font-weight:700;line-height:1;display:grid;place-items:center;padding:0}
+.stepper button:hover:not(:disabled){background:#f9d3e3}
+.stepper output{min-width:40px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.facts{margin:0;padding:18px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:10px;font-size:.92rem}
+.facts li{display:flex;gap:11px;align-items:flex-start}
+.facts .icon{color:var(--leaf);margin-top:2px}
+.error{color:var(--error);font-size:.84rem;font-weight:600}
+.error:empty{display:none}
+[aria-invalid="true"],input[aria-invalid="true"]{border-color:var(--error)!important}
+
+/* Cart and checkout */
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+.lines{display:grid;gap:14px}
+.line{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.line-img{border-radius:12px;overflow:hidden;aspect-ratio:1;align-self:start;display:block}
+.line-main{display:grid;gap:9px;min-width:0}
+.line-top{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.line-top a{text-decoration:none}
+.line-meta{font-size:.84rem;color:var(--muted)}
+.line input[type=text]{min-height:40px;padding:7px 12px;font-weight:500}
+.line-label{font-size:.78rem;font-weight:700;color:var(--muted);display:grid;gap:4px}
+.line-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.remove{display:inline-flex;gap:6px;align-items:center;background:none;border:0;color:var(--error);font-weight:700;font-size:.86rem;padding:8px 4px}
+.remove .icon{width:17px;height:17px}
+.remove:hover{text-decoration:underline}
+.summary{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.row{display:flex;justify-content:space-between;gap:14px}
+.row span:last-child{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.row.total{border-top:1.5px dashed var(--line);padding-top:14px;font-size:1.2rem;font-weight:800;font-family:var(--font-display)}
+.progress{background:var(--marigold-soft);border-radius:13px;padding:11px 13px;font-size:.84rem;display:grid;gap:8px}
+.bar{height:6px;background:#fff;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--marigold);border-radius:9px;transition:width .4s}
+.mini{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:11px;align-items:center;font-size:.86rem;line-height:1.4}
+.mini .art{border-radius:9px}
+.mini b{display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.form .full{grid-column:1/-1}
+textarea{resize:vertical;min-height:96px}
+.pay{display:flex;gap:13px;align-items:center;border:2px solid var(--leaf);background:var(--leaf-soft);border-radius:15px;padding:15px;cursor:pointer}
+.pay input{width:20px;height:20px;accent-color:var(--leaf);flex:none}
+.pay span{display:block;font-size:.85rem;color:var(--muted)}
+.pay .icon{width:28px;height:28px;color:var(--leaf);margin-left:auto}
+
+/* Confirmation */
+.confirm{max-width:720px;margin:0 auto;display:grid;gap:18px}
+.confirm-head{text-align:center;display:grid;gap:12px;justify-items:center}
+.tick{width:78px;height:78px}
+.tick circle{fill:var(--leaf)}
+.tick path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;animation:draw .7s .15s ease both}
+@keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.order-no{font-family:var(--font-display);font-weight:800;font-size:clamp(1.4rem,5vw,1.9rem);background:var(--marigold-soft);border:2px dashed var(--marigold);border-radius:14px;padding:10px 24px;letter-spacing:.03em;user-select:all}
+.send-box{background:var(--leaf-soft);border:1.5px solid #a9dcc8;border-radius:20px;padding:22px;display:grid;gap:13px}
+.copy-area{font-size:.85rem!important;min-height:190px!important}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px 14px;margin:12px 0 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+
+/* About and contact */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
+.prose{display:grid;gap:14px;max-width:62ch}
+.collage{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.collage .art{border-radius:20px;box-shadow:var(--shadow)}
+.collage .art:nth-child(even){transform:translateY(22px)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:26px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+summary{cursor:pointer;font-weight:700;padding:15px 0}
+details p{padding-bottom:16px;color:var(--muted)}
+.setup{font-size:.82rem;background:var(--marigold-soft);border-radius:11px;padding:10px 13px}
+
+/* Footer, WhatsApp button, toast */
+.footer{margin-top:76px;background:var(--plum);color:#e6d6ee}
+.footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px;padding-block:44px 28px}
+.footer .logo{color:#fff}
+.footer h3{color:#fff;font-size:.95rem;margin-bottom:11px}
+.footer ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.footer a:not(.logo):not(.btn),.footer ul button{text-decoration:none;background:none;border:0;padding:0;color:inherit;text-align:left}
+.footer ul a:hover,.footer ul button:hover{color:var(--marigold)}
+.legal{border-top:1px solid rgba(255,255,255,.14);padding-block:18px 84px;font-size:.82rem}
+.wa-float{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:9px;min-height:54px;padding:0 20px;border-radius:99px;background:var(--leaf);color:#fff;text-decoration:none;font-weight:800;box-shadow:0 14px 28px -10px rgba(15,122,92,.8);transition:transform .2s}
+.wa-float:hover{transform:translateY(-3px) scale(1.03)}
+.wa-float .icon{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;transform:translate(-50%,16px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:15px;box-shadow:var(--shadow);font-size:.9rem;transition:opacity .25s,transform .25s,visibility .25s}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast a,.toast button{color:var(--marigold);font-weight:800;background:none;border:0;padding:0;white-space:nowrap;text-decoration:underline}
+
+@media (max-width:1020px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .two-col{grid-template-columns:minmax(0,1fr)}
+  .summary{position:static}
+}
+@media (max-width:860px){
+  .hero .wrap,.detail,.split,.contact-grid{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap{gap:34px;padding-block:30px 44px}
+  .detail{gap:24px}
+  .detail-media{position:static;width:100%;max-width:520px;justify-self:center}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .footer .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .menu-btn{display:grid}
+  .tools{margin-left:auto}
+  .header .wrap{gap:10px}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;margin:0;padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .nav.open{display:flex}
+  .nav a{padding:12px 16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cats .cat:last-child{grid-column:1/-1}
+  .cats .cat:last-child .art{aspect-ratio:2.5}
+  .card-body{padding:11px 11px 13px}
+  .card h3{font-size:.95rem}
+  .card-foot{flex-direction:column;align-items:stretch}
+  .section{padding-block:44px 0}
+  .band,.panel{padding:20px}
+}
+@media (max-width:520px){
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .toolbar .search{grid-column:1/-1}
+  .toolbar select{width:100%}
+  .line{grid-template-columns:78px minmax(0,1fr);gap:12px;padding:11px}
+  .footer .cols{grid-template-columns:minmax(0,1fr)}
+  .wa-float{width:56px;height:56px;padding:0;justify-content:center}
+  .wa-float span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap" id="topbar">Cash on Delivery across Pakistan</div></div>
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="Giftify home"><span data-logo></span>Giftify</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#shop" data-action="shop-all">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <button type="button" class="icon-btn" data-action="search" aria-label="Search gifts"><span data-icon="search"></span></button>
+      <a class="icon-btn" href="#cart" id="cart-link" aria-label="Cart"><span data-icon="bag"></span><span class="badge" id="badge" hidden>0</span></a>
+      <button type="button" class="icon-btn menu-btn" data-action="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="footer">
+  <div class="wrap cols">
+    <div>
+      <a class="logo" href="#home"><span data-logo></span>Giftify</a>
+      <p style="margin-top:12px;max-width:34ch">Personalised gifts, made to order and delivered across Pakistan.</p>
+    </div>
+    <div><h3>Explore</h3><ul>
+      <li><a href="#home">Home</a></li><li><a href="#shop" data-action="shop-all">All gifts</a></li><li><a href="#cart">Your cart</a></li><li><a href="#order">Your last order</a></li>
+    </ul></div>
+    <div><h3>Categories</h3><ul id="footer-cats"></ul></div>
+    <div><h3>Help</h3><ul>
+      <li><a href="#about">About Giftify</a></li><li><a href="#contact">Contact &amp; FAQ</a></li><li><a data-wa href="https://wa.me/" target="_blank" rel="noopener">Chat on WhatsApp</a></li>
+    </ul></div>
+  </div>
+  <div class="wrap"><div class="legal">© <span id="year"></span> Giftify. Cash on Delivery only. No online payment is taken on this website.</div></div>
+</footer>
+
+<a class="wa-float" id="wa-float" data-wa href="https://wa.me/" target="_blank" rel="noopener" aria-label="Contact Giftify on WhatsApp"><span data-icon="chat"></span><span>WhatsApp</span></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">Please turn on JavaScript to use the Giftify shop.</p></noscript>
+<script>
+(() => {
+'use strict';
+/* ---------- Product illustrations (inline SVG, so the typed name shows live) ---------- */
+const LETTERING = {
+  script:  { label:'Script',  family:"'Dancing Script', 'Brush Script MT', cursive", weight:700, factor:.52 },
+  classic: { label:'Classic', family:"'Playfair Display', Georgia, serif",           weight:700, factor:.6  },
+  modern:  { label:'Modern',  family:"'Bricolage Grotesque', system-ui, sans-serif", weight:800, factor:.62 }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function svgText(text, x, y, maxW, size, fill, font, extra = '') {
+  if (!text) return '';
+  const L = LETTERING[font];
+  const fs = Math.min(size, maxW / (Math.max([...text].length, 1) * L.factor));
+  return `<text class="fit" data-max="${maxW}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${L.family}" font-weight="${L.weight}" font-size="${fs.toFixed(1)}" fill="${fill}" ${extra}>${esc(text)}</text>`;
+}
+/* Shrink any lettering that is wider than its space; re-attach necklace chains to the name. */
+function fitText(root = document) {
+  root.querySelectorAll('text.fit').forEach(t => {
+    t.dataset.base = t.dataset.base || t.getAttribute('font-size');
+    t.setAttribute('font-size', t.dataset.base);
+    let w = 0;
+    try { w = t.getComputedTextLength(); } catch (e) {}
+    if (!w) return;
+    const max = +t.dataset.max;
+    if (w > max) { t.setAttribute('font-size', (t.dataset.base * max / w).toFixed(1)); w = max; }
+    if (t.dataset.chain) {
+      const svg = t.ownerSVGElement;
+      svg.querySelectorAll('.chain-l').forEach(p => p.setAttribute('d', chainPath(-1, w / 2)));
+      svg.querySelectorAll('.chain-r').forEach(p => p.setAttribute('d', chainPath(1, w / 2)));
+    }
+  });
+}
+const chainPath = (side, half) => `M${200 + side * 150} -8 C ${200 + side * 138} 120, ${200 + side * (half + 62)} 205, ${200 + side * (half + 2)} 232`;
+const shadow = (o, cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${o.uid}sh)"/>`;
+const table = '<rect y="300" width="400" height="100" fill="#fff" opacity=".34"/>';
+const halo = '<circle cx="200" cy="185" r="150" fill="#fff" opacity=".3"/>';
+const heart = (x, y, s, fill, extra = '') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-14-2-12-14-5-14C-2-14 0-11 0-9C0-11 2-14 5-14C12-14 14-2 0 8Z" fill="${fill}" ${extra}/>`;
+const metalDef = (o, id) => {
+  const s = o.color.metal;
+  return `<linearGradient id="${o.uid}${id}" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="340" y2="340"><stop offset="0" stop-color="${s[0]}"/><stop offset=".3" stop-color="${s[1]}"/><stop offset=".52" stop-color="${s[2]}"/><stop offset=".75" stop-color="${s[1]}"/><stop offset="1" stop-color="${s[3]}"/></linearGradient>`;
+};
+
+const DRAW = {
+  mug(o) {
+    const c = o.color.hex, ink = o.color.ink;
+    const body = 'M92 138H274V286Q274 322 236 322H130Q92 322 92 286Z';
+    const handle = 'M268 172C340 158 346 272 266 274';
+    return `${halo}${table}${shadow(o,190,322,140,20)}
+      <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M150 108c-18-22 18-34 0-60"/><path d="M188 104c-18-22 18-34 0-62"/><path d="M226 108c-18-22 18-34 0-60"/></g>
+      <path d="${handle}" fill="none" stroke="${c}" stroke-width="27" stroke-linecap="round"/>
+      <path d="${handle}" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="27" stroke-linecap="round"/>
+      <path d="${handle}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+      <path d="${body}" fill="${c}"/><path d="${body}" fill="url(#${o.uid}vol)"/>
+      <ellipse cx="183" cy="138" rx="91" ry="18" fill="${c}"/><ellipse cx="183" cy="138" rx="91" ry="18" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/>
+      <ellipse cx="183" cy="139" rx="80" ry="12" fill="#6b3a22"/><ellipse cx="183" cy="142" rx="70" ry="8" fill="#bd8052"/>
+      ${o.T(183,224,150,52,ink)}${heart(183,274,.9,ink)}`;
+  },
+  bottle(o) {
+    const c = o.color.hex;
+    const body = 'M174 100H226C226 120 262 124 262 162V322Q262 352 230 352H170Q138 352 138 322V162C138 124 174 120 174 100Z';
+    return `${halo}${table}${shadow(o,200,352,105,15)}
+      <path d="${body}" fill="${c}"/><path d="${body}" fill="url(#${o.uid}vol)"/>
+      <rect x="170" y="86" width="60" height="17" rx="4" fill="#aeb4bd"/>
+      <rect x="164" y="44" width="72" height="45" rx="12" fill="#d5d9e0"/><rect x="164" y="44" width="72" height="45" rx="12" fill="url(#${o.uid}vol)"/>
+      <g transform="rotate(-90 200 250)">${o.T(200,250,162,46,o.color.ink)}</g>`;
+  },
+  frame(o) {
+    return `${halo}${table}${shadow(o,200,348,150,17)}
+      <linearGradient id="${o.uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d5ba6"/><stop offset=".55" stop-color="#f4859b"/><stop offset="1" stop-color="#ffd49a"/></linearGradient>
+      <g transform="rotate(-3 200 200)">
+        <rect x="76" y="50" width="248" height="296" rx="8" fill="${o.color.hex}"/><rect x="76" y="50" width="248" height="296" rx="8" fill="url(#${o.uid}vol)"/>
+        <rect x="83" y="57" width="234" height="282" rx="5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        <rect x="94" y="68" width="212" height="260" fill="#fffdf8"/>
+        <rect x="110" y="84" width="180" height="188" fill="url(#${o.uid}sky)"/>
+        <circle cx="152" cy="132" r="22" fill="#ffe7ae"/>
+        <path d="M110 232L158 162L184 198L229 132L290 224V272H110Z" fill="#5a3a73"/>
+        <path d="M229 132L248 161L237 158L229 170L219 156L210 161ZM158 162L170 179L160 176L152 187L146 179Z" fill="#fff"/>
+        <path d="M110 244C145 214 178 220 205 241S265 238 290 222V272H110Z" fill="#33224c"/>
+        ${o.T(200,299,184,32,'#3a2340')}
+      </g>`;
+  },
+  plaque(o) {
+    const ink = o.color.ink;
+    return `${halo}
+      <path d="M108 142L200 66L292 142" fill="none" stroke="#9b7448" stroke-width="4.5" stroke-linecap="round"/><circle cx="200" cy="66" r="9" fill="#6d6470"/><circle cx="197" cy="63" r="3" fill="#fff" opacity=".7"/>
+      <rect x="55" y="147" width="302" height="172" rx="26" fill="#2a0f38" opacity=".18"/>
+      <rect x="49" y="134" width="302" height="172" rx="26" fill="${o.color.hex}"/>
+      <g fill="none" stroke="#000" stroke-opacity=".13" stroke-width="3"><path d="M52 164c60-16 110 20 172 2s90-8 126 4"/><path d="M52 196c42 12 80-14 140-2s112 18 157-4"/><path d="M52 252c70-18 100 14 168 4s92-18 129-2"/><path d="M62 284c58 10 128-16 180-2s70 4 100-4"/><ellipse cx="306" cy="222" rx="19" ry="6"/></g>
+      <rect x="49" y="134" width="302" height="172" rx="26" fill="url(#${o.uid}vol)"/>
+      <rect x="63" y="148" width="274" height="144" rx="16" fill="none" stroke="${ink}" stroke-opacity=".65" stroke-width="2"/>
+      <text x="200" y="178" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" letter-spacing="4" fill="${ink}">WELCOME TO</text>
+      ${o.T(200,221,236,52,ink)}
+      <path d="M130 264H176M224 264H270" stroke="${ink}" stroke-width="2"/>${heart(200,266,.75,ink)}`;
+  },
+  cushion(o) {
+    const d = 'M72 84C140 104 260 104 328 84C310 150 310 250 328 316C260 298 140 298 72 316C90 250 90 150 72 84Z';
+    const ink = o.color.ink;
+    return `${halo}${table}${shadow(o,200,326,155,20)}
+      <radialGradient id="${o.uid}puff" cx=".42" cy=".38" r=".68"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+      <path d="${d}" fill="${o.color.hex}"/><path d="${d}" fill="url(#${o.uid}puff)"/>
+      <path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".3" stroke-width="2.5"/>
+      <path d="${d}" transform="translate(20 20) scale(.9)" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width="1.8" stroke-dasharray="5 6"/>
+      ${heart(200,156,1.35,ink)}${o.T(200,212,180,54,ink)}
+      <path d="M158 254q21 13 42 0t42 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  },
+  tshirt(o) {
+    const d = 'M150 60C165 90 235 90 250 60L312 82L366 154L314 193L290 168V342Q290 352 280 352H120Q110 352 110 342V168L86 193L34 154L88 82Z';
+    return `${halo}${shadow(o,200,358,135,14)}
+      <path d="${d}" fill="${o.color.hex}"/><path d="${d}" fill="url(#${o.uid}vol)" opacity=".75"/>
+      <path d="M150 60C165 90 235 90 250 60" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="9"/>
+      <g fill="none" stroke="#000" stroke-opacity=".13" stroke-width="2.5"><path d="M110 168L122 104M290 168L278 104M112 336H288M45 147l50 40M355 147l-50 40"/><path d="M130 322c22-30 10-62-6-80M274 305c-18-20-12-44 2-60"/></g>
+      ${o.T(200,174,138,46,o.color.ink)}
+      ${o.text ? `<path d="M166 207H234" stroke="${o.color.ink}" stroke-width="3.5" stroke-linecap="round"/>` : ''}`;
+  },
+  keychain(o) {
+    const m = `url(#${o.uid}m)`, s = o.color.metal;
+    return `<defs>${metalDef(o,'m')}</defs>${halo}${shadow(o,225,330,155,22)}
+      <circle cx="108" cy="112" r="55" fill="none" stroke="${m}" stroke-width="12"/><circle cx="108" cy="112" r="48" fill="none" stroke="${s[3]}" stroke-width="1.5" opacity=".6"/>
+      <g fill="none" stroke="${m}" stroke-width="7"><ellipse cx="150" cy="153" rx="18" ry="10" transform="rotate(45 150 153)"/><ellipse cx="170" cy="171" rx="18" ry="10" transform="rotate(45 170 171)"/><ellipse cx="191" cy="188" rx="18" ry="10" transform="rotate(42 191 188)"/></g>
+      <g transform="translate(193 188) rotate(34)">
+        <rect x="4" y="-38" width="198" height="90" rx="28" fill="#2a0f38" opacity=".16"/>
+        <rect x="0" y="-45" width="198" height="90" rx="28" fill="${m}" stroke="${s[3]}" stroke-width="2"/>
+        <rect x="8" y="-37" width="182" height="74" rx="21" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.8"/>
+        <circle cx="25" cy="0" r="9" fill="#f4e9ee" stroke="${s[3]}" stroke-width="3"/>
+        ${o.T(113,1,138,40,'#3d2a14')}
+      </g>`;
+  },
+  necklace(o) {
+    const m = `url(#${o.uid}m)`, s = o.color.metal;
+    const half = o.text ? Math.min(220, [...o.text].length * 33) / 2 : 22;
+    const chains = ['l','r'].map((k, i) => {
+      const d = chainPath(i ? 1 : -1, half);
+      return `<path class="chain-${k}" d="${d}" fill="none" stroke="${s[3]}" stroke-width="2"/><path class="chain-${k}" d="${d}" fill="none" stroke="${m}" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="1.2 5.4"/>`;
+    }).join('');
+    const name = o.text
+      ? `<g opacity=".4" transform="translate(1.5 4)">${o.T(200,238,220,84,'#1c0618')}</g>${o.T(200,238,220,84,m,`data-chain="1" stroke="${s[3]}" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"`)}`
+      : heart(200,242,2.2,m,`stroke="${s[3]}" stroke-width=".8"`);
+    return `<defs>${metalDef(o,'m')}</defs><circle cx="200" cy="215" r="150" fill="#fff" opacity=".07"/>${chains}${name}`;
+  },
+  lamp(o) {
+    const c = o.color.hex;
+    const panel = 'M92 290V162C92 92 140 58 200 58S308 92 308 162V290Z';
+    return `<radialGradient id="${o.uid}glow"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+      <circle cx="200" cy="195" r="190" fill="url(#${o.uid}glow)"/>
+      <ellipse cx="200" cy="340" rx="165" ry="22" fill="url(#${o.uid}glow)"/>
+      <path d="${panel}" fill="#fff" fill-opacity=".07"/>
+      <path d="${panel}" fill="none" stroke="${c}" stroke-width="14" opacity=".2"/><path d="${panel}" fill="none" stroke="${c}" stroke-width="3"/>
+      <path d="M113 270V166c0-42 22-68 50-79" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
+      ${heart(200,133,1.9,'none',`stroke="${c}" stroke-width="1.7"`)}
+      <g opacity=".32">${o.T(200,206,178,62,c,`stroke="${c}" stroke-width="9" stroke-linejoin="round"`)}</g>${o.T(200,206,178,62,'#fffaf2',`stroke="${c}" stroke-width="1.6" paint-order="stroke"`)}
+      <path d="M150 250q50 17 100 0" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+      <rect x="100" y="290" width="200" height="46" rx="12" fill="#8a5a35"/><rect x="100" y="290" width="200" height="46" rx="12" fill="url(#${o.uid}vol)"/>
+      <path d="M110 292H290" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="272" cy="315" r="5" fill="${c}"/>`;
+  },
+  wallet(o) {
+    const c = o.color.hex, ink = o.color.ink;
+    const initial = o.text ? [...o.text.trim()][0] || '' : '';
+    return `${halo}${shadow(o,205,316,165,26)}
+      <g transform="rotate(-7 200 205)">
+        <rect x="112" y="86" width="168" height="70" rx="10" fill="#f6efe2"/><rect x="128" y="100" width="168" height="60" rx="10" fill="#d9a94c"/>
+        <rect x="76" y="124" width="266" height="190" rx="24" fill="${c}"/><rect x="76" y="124" width="266" height="190" rx="24" fill="#000" opacity=".35"/>
+        <rect x="62" y="112" width="266" height="190" rx="24" fill="${c}"/><rect x="62" y="112" width="266" height="190" rx="24" fill="url(#${o.uid}vol)"/>
+        <rect x="75" y="125" width="240" height="164" rx="15" fill="none" stroke="#f2d9b4" stroke-opacity=".65" stroke-width="2.2" stroke-dasharray="8 6"/>
+        <circle cx="195" cy="181" r="30" fill="none" stroke="${ink}" stroke-width="2.2"/>
+        <text x="195" y="182" text-anchor="middle" dominant-baseline="central" font-family="${LETTERING.classic.family}" font-size="32" font-weight="700" fill="${ink}">${esc(initial.toUpperCase())}</text>
+        <g opacity=".45" transform="translate(1.6 2)">${o.T(195,246,170,36,'#000')}</g>${o.T(195,246,170,36,ink)}
+      </g>`;
+  },
+  hamper(o) {
+    const c = o.color.hex;
+    const flower = (x, y, r) => `<g transform="translate(${x} ${y})">${[0,45,90,135,180,225,270,315].map(a => `<circle cx="${(Math.cos(a*Math.PI/180)*r).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*r).toFixed(1)}" r="${r*.7}" fill="#ff9f1c"/>`).join('')}<circle r="${r*1.05}" fill="#ffbf33"/><circle r="${r*.45}" fill="#e87500"/></g>`;
+    return `${halo}${table}${shadow(o,200,346,170,20)}
+      <g transform="rotate(-13 135 180)"><rect x="102" y="105" width="66" height="135" rx="6" fill="#5b3020"/><path d="M135 108V235M105 138H165M105 170H165M105 202H165" stroke="#7c4730" stroke-width="3"/><rect x="102" y="185" width="66" height="55" fill="#f4c35b"/></g>
+      <rect x="177" y="132" width="70" height="100" rx="12" fill="#fff6ec"/><rect x="177" y="132" width="70" height="100" rx="12" fill="url(#${o.uid}vol)"/><rect x="173" y="122" width="78" height="18" rx="6" fill="#c9a04e"/><rect x="190" y="162" width="44" height="30" rx="4" fill="#f6cdd9"/>
+      <path d="M298 170c38-4 38 48 0 44" fill="none" stroke="#fdfbf8" stroke-width="12"/><rect x="247" y="155" width="56" height="78" rx="10" fill="#fdfbf8"/><rect x="247" y="155" width="56" height="78" rx="10" fill="url(#${o.uid}vol)"/>${heart(275,187,.9,c)}
+      ${flower(95,206,15)}${flower(318,213,12)}
+      <path d="M76 232l14-24 13 17 17-27 15 28 20-19 14 22 21-26 17 27 19-21 16 22 20-28 15 27 19-20 13 19 15-17 4 20Z" fill="#fbe8c6"/>
+      <rect x="76" y="232" width="248" height="112" rx="9" fill="${c}"/><rect x="76" y="232" width="248" height="112" rx="9" fill="url(#${o.uid}vol)"/>
+      <rect x="68" y="222" width="264" height="27" rx="7" fill="${c}"/><rect x="68" y="222" width="264" height="27" rx="7" fill="#fff" opacity=".14"/>
+      <rect x="229" y="222" width="28" height="122" fill="#ffb320"/>
+      <path d="M243 224c-12-34-54-36-48-12 4 16 30 17 48 12zM243 224c12-34 54-36 48-12-4 16-30 17-48 12z" fill="#ffb320" stroke="#d98f00" stroke-width="2"/><circle cx="243" cy="224" r="10" fill="#e79c06"/>
+      <path d="M190 276Q220 252 240 232" fill="none" stroke="#fbe8c6" stroke-width="2.5"/>
+      <g transform="rotate(-7 144 291)"><path d="M90 266H182L202 291L182 316H90Q84 316 84 310V272Q84 266 90 266Z" fill="#fff8e8"/><circle cx="187" cy="291" r="4.5" fill="${c}"/>${o.T(132,292,84,28,'#4a1030')}</g>`;
+  },
+  notebook(o) {
+    return `<defs><linearGradient id="${o.uid}foil" gradientUnits="userSpaceOnUse" x1="120" y1="140" x2="250" y2="260"><stop offset="0" stop-color="#fff0b6"/><stop offset=".5" stop-color="#e2b34a"/><stop offset="1" stop-color="#fbe28e"/></linearGradient></defs>
+      ${halo}${shadow(o,205,342,160,22)}
+      <g transform="rotate(-7 190 200)">
+        <rect x="94" y="64" width="190" height="274" rx="13" fill="#f6efe1"/><path d="M279 80V322M273 84V318" stroke="#d8ccb6" stroke-width="1.5"/>
+        <rect x="84" y="56" width="190" height="274" rx="13" fill="${o.color.hex}"/><rect x="84" y="56" width="190" height="274" rx="13" fill="url(#${o.uid}vol)"/>
+        <rect x="84" y="56" width="22" height="274" rx="8" fill="#000" opacity=".2"/>
+        <rect x="241" y="56" width="11" height="274" fill="#000" opacity=".38"/>
+        <path d="M130 163H218M130 227H218" stroke="url(#${o.uid}foil)" stroke-width="2.5"/>${heart(174,138,1,`url(#${o.uid}foil)`)}
+        ${o.T(174,195,114,32,`url(#${o.uid}foil)`)}
+      </g>
+      <g transform="rotate(15 326 214)"><rect x="317" y="96" width="19" height="206" rx="9" fill="url(#${o.uid}foil)"/><path d="M317 300h19l-9.500 30z" fill="#4a3b4f"/><rect x="332" y="106" width="7" height="76" rx="3" fill="#a97f24"/><rect x="317" y="188" width="19" height="7" fill="#a97f24"/></g>`;
+  }
+};
+
+let artSeq = 0;
+/* opts.text: undefined shows the sample name; '' draws the item without lettering. */
+function productArt(p, opts = {}) {
+  const uid = 'g' + (++artSeq);
+  const color = p.colors.find(c => c.name === opts.color) || p.colors[0];
+  const font = LETTERING[opts.font] ? opts.font : p.font;
+  const text = opts.text === undefined ? p.sample : opts.text;
+  const o = { uid, color, font, text, T:(x, y, w, size, fill, extra) => svgText(text, x, y, w, size, fill, font, extra) };
+  return `<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of ${esc(p.name)}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${uid}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.backdrop[0]}"/><stop offset="1" stop-color="${p.backdrop[1]}"/></linearGradient>
+    <radialGradient id="${uid}sh"><stop offset="0" stop-color="#2a0f38" stop-opacity=".34"/><stop offset="1" stop-color="#2a0f38" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${uid}vol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".16" stop-color="#000" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity=".24"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+    <rect width="400" height="400" fill="url(#${uid}bg)"/>${DRAW[p.art](o)}</svg>`;
+}
+
+/* ---------- Shop settings: edit these ---------- */
+const SHOP = {
+  whatsapp: '',               // Your WhatsApp number, e.g. in the form 923XXXXXXXXX or 03XXXXXXXXX
+  email: '',                  // Optional. Shown on the Contact page when filled in
+  deliveryFee: 250,           // PKR
+  freeDeliveryOver: 5000,     // PKR
+  makingTime: '3–5 working days'
+};
+
+/* ---------- Products: edit names, prices and details here ---------- */
+const C = (name, hex, ink = '#fff') => ({ name, hex, ink });
+const METALS = [
+  { name:'Gold tone',      hex:'#d9a62e', metal:['#fff1b5','#c9951f','#f7dc7b','#8a5f08'] },
+  { name:'Silver tone',    hex:'#b9c0cb', metal:['#ffffff','#99a1af','#e9edf3','#5f6877'] },
+  { name:'Rose gold tone', hex:'#d58f7f', metal:['#ffe2d7','#c2776a','#f5c0b0','#874439'] }
+];
+const P = (id, art, name, cat, price, o) => ({ id, art, name, cat, price, ...o });
+const PRODUCTS = [
+  P('name-mug','mug','Signature Name Mug','Drinkware',950,{ sample:'Ayesha', font:'script', max:16, label:'Name on the mug',
+    colors:[C('Ivory white','#f8f5f1','#c2145c'),C('Rani pink','#c2145c'),C('Midnight','#2a2547','#ffd36b'),C('Bottle green','#14574a','#fff3d6')],
+    backdrop:['#ffe6ee','#f8bfd3'], tags:['Birthday','Eid','Office'], blurb:'Your name on a glossy ceramic mug, made for the daily chai.', material:'Ceramic, about 325 ml' }),
+  P('name-necklace','necklace','Name Necklace','Wearables',2950,{ sample:'Mahnoor', font:'script', max:12, label:'Name for the pendant',
+    colors:METALS, backdrop:['#8c3563','#34102f'], tags:['Birthday','Wedding','Anniversary','For her','Jewellery'], blurb:'A name cut in flowing letters on a fine chain.', material:'Plated alloy with an adjustable chain' }),
+  P('gift-hamper','hamper','Celebration Gift Box','Gift Sets',4850,{ sample:'For Sana', font:'script', max:14, label:'Name on the gift tag',
+    colors:[C('Rani pink','#c2145c'),C('Royal plum','#5a2170'),C('Emerald','#11604d')],
+    backdrop:['#ffeddc','#ffc7a6'], tags:['Birthday','Eid','Wedding','Anniversary','Hamper'], blurb:'A ready-to-give box with a mug, chocolate, a scented candle and a personal tag.', material:'Rigid box with ribbon and filler' }),
+  P('led-lamp','lamp','Glow Name Lamp','Home Decor',2750,{ sample:'Hira', font:'script', max:14, label:'Name that lights up',
+    colors:[C('Warm white','#ffd27a'),C('Pink glow','#ff6fb5'),C('Ice blue','#6fd3ff'),C('Mint','#7dffbd')],
+    backdrop:['#3a2456','#120920'], tags:['Birthday','Anniversary','Night light'], blurb:'An engraved acrylic panel that glows from a wooden base.', material:'Acrylic panel, wooden base, USB powered' }),
+  P('photo-frame','frame','Memory Photo Frame','Home Decor',1650,{ sample:'Our Family', font:'classic', max:24, label:'Caption under your photo', photo:true,
+    colors:[C('Walnut','#6b3f2a'),C('Charcoal','#2a2530'),C('Pearl','#ddd3c4'),C('Antique gold','#b8903f')],
+    backdrop:['#fff3e0','#f1d3a5'], tags:['Anniversary','Wedding','Eid','Picture'], blurb:'Your photo and your words in a tabletop frame.', material:'Frame for a 5 × 7 inch photo print' }),
+  P('name-cushion','cushion','Soft Name Cushion','Home Decor',1450,{ sample:'Zara', font:'script', max:16, label:'Name on the cushion',
+    colors:[C('Blush','#f3b3c6','#5a0f33'),C('Ivory','#f1e7d4','#1f5245'),C('Teal','#17686a','#fff1cf'),C('Mustard','#e7a11f','#35150a')],
+    backdrop:['#efe9fd','#d0c1f2'], tags:['Birthday','Eid','Kids','Pillow'], blurb:'A plump cushion printed with a name, for a bedroom or sofa.', material:'16 × 16 inch cover with filling' }),
+  P('custom-tee','tshirt','Custom Name T-Shirt','Wearables',1590,{ sample:'BILAL', font:'modern', max:14, label:'Name or words on the chest', sizes:['S','M','L','XL'],
+    colors:[C('White','#f9f8f6','#24102f'),C('Black','#222027'),C('Maroon','#7c1f38','#ffe3b0'),C('Green','#1e5a47')],
+    backdrop:['#fff4d6','#ffd987'], tags:['Birthday','Graduation','For him','For her','Shirt','Clothing'], blurb:'A soft crew-neck tee printed with your name or a short line.', material:'Cotton jersey, unisex fit' }),
+  P('name-plaque','plaque','Wooden Family Nameplate','Home Decor',2400,{ sample:'The Ahmeds', font:'classic', max:18, label:'Family name',
+    colors:[C('Walnut','#7a4a2c','#ffe9c7'),C('Light oak','#c8955c','#2f1605'),C('Ebony','#3f2c26','#f4d9a6')],
+    backdrop:['#eef3e9','#c9d7bf'], tags:['Wedding','Eid','Housewarming','Door sign'], blurb:'A "Welcome to our home" sign with your family name.', material:'Wood with a hanging cord' }),
+  P('steel-bottle','bottle','Engraved Steel Bottle','Drinkware',1850,{ sample:'HAMZA', font:'modern', max:14, label:'Name on the bottle',
+    colors:[C('Midnight','#26305a'),C('Rani pink','#c2145c'),C('Sage','#5f806b'),C('Steel','#c7ccd5','#24102f')],
+    backdrop:['#e7f1fd','#bad2ef'], tags:['Office','Graduation','For him','For her','Flask'], blurb:'A steel bottle with a name running down the side.', material:'Stainless steel, about 500 ml' }),
+  P('metal-keychain','keychain','Engraved Keychain','Accessories',650,{ sample:'Usman', font:'modern', max:12, label:'Name or date to engrave',
+    colors:METALS, backdrop:['#e5f5f2','#b3dbd4'], tags:['Birthday','For him','Office','Key ring'], blurb:'A small, sturdy keepsake engraved with a name or date.', material:'Metal tag with ring and chain' }),
+  P('leather-wallet','wallet','Monogram Wallet','Accessories',2200,{ sample:'Ali Raza', font:'classic', max:14, label:'Name to stamp',
+    colors:[C('Tan','#a8662f','#ffe4b8'),C('Dark brown','#4f2f20','#e9c58b'),C('Black','#25222a','#d9c08a')],
+    backdrop:['#eeecf3','#c6c1d4'], tags:['For him','Anniversary','Eid','Graduation'], blurb:'A slim bifold wallet stamped with a name and initial.', material:'Leather-look finish, bifold' }),
+  P('foil-notebook','notebook','Foil Name Notebook Set','Gift Sets',1350,{ sample:'Fatima', font:'script', max:14, label:'Name on the cover',
+    colors:[C('Navy','#1f2d55'),C('Rani pink','#c2145c'),C('Forest','#1f5240'),C('Camel','#9c6a36')],
+    backdrop:['#e8f5ea','#bcdfc3'], tags:['Graduation','Office','Teacher','Diary','Pen'], blurb:'A hardcover notebook with a foil-style name and a matching pen.', material:'A5 hardcover notebook and pen' })
+];
+const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const CATEGORIES = ['Drinkware','Home Decor','Wearables','Accessories','Gift Sets'];
+const OCCASIONS = ['Birthday','Wedding','Anniversary','Eid','Graduation','Office','For him','For her'];
+const CITIES = ['Karachi','Lahore','Islamabad','Rawalpindi','Faisalabad','Multan','Peshawar','Quetta','Hyderabad','Sialkot','Gujranwala','Bahawalpur','Sargodha','Sukkur','Abbottabad','Mardan'];
+const MAX_QTY = 20;
+
+/* ---------- Helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rs = n => 'Rs ' + Number(n).toLocaleString('en-US');
+const ICONS = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  bag:'<path d="M5.500 8h13l1 12.500h-15zM9 10V7a3 3 0 0 1 6 0v3"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  chat:'<path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 21l1.800-5.200A8.500 8.500 0 1 1 21 11.500Z"/><path d="M8.500 11.500h.01M12.500 11.500h.01M16.500 11.500h.01"/>',
+  check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  truck:'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.800"/><circle cx="17" cy="18" r="1.800"/>',
+  cash:'<rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 12h.01M18 12h.01"/>',
+  pen:'<path d="m4 20 1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'
+};
+const icon = n => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="18" width="28" height="19" rx="5" fill="#c2145c"/><rect x="3" y="13" width="34" height="9" rx="3.500" fill="#e02a74"/><rect x="17" y="13" width="6" height="24" fill="#ffb320"/><path d="M20 13C17 3 7 4 10 10c2 3 6 3 10 3Zm0 0c3-10 13-9 10-3-2 3-6 3-10 3Z" fill="#ffb320"/></svg>';
+const waNumber = () => SHOP.whatsapp.replace(/\D/g, '').replace(/^0092/, '92').replace(/^0(?=3)/, '92');
+const waLink = text => `https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`;
+const waAttrs = text => `href="${esc(waLink(text))}" target="_blank" rel="noopener"`;
+const cleanText = v => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- Storage and cart ---------- */
+const CART_KEY = 'giftify.cart.v1', ORDER_KEY = 'giftify.lastOrder.v1';
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+};
+const newLid = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clampQty = q => Math.min(MAX_QTY, Math.max(1, Math.floor(Number(q)) || 1));
+/* Saved data can be old or edited, so every line is checked on load. */
+function cleanCart(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(l => l && Object.hasOwn(byId, l.id)).map(l => {
+    const p = byId[l.id];
+    return {
+      lid: /^[a-z0-9]+$/.test(l.lid) ? l.lid : newLid(), id: p.id,
+      color: p.colors.some(c => c.name === l.color) ? l.color : p.colors[0].name,
+      font: Object.hasOwn(LETTERING, l.font) ? l.font : p.font,
+      size: p.sizes ? (p.sizes.includes(l.size) ? l.size : 'M') : '',
+      text: String(l.text || '').slice(0, p.max), qty: clampQty(l.qty)
+    };
+  });
+}
+let cart = cleanCart(store.get(CART_KEY, []));
+let lastOrder = store.get(ORDER_KEY, null);
+
+function totals() {
+  const count = cart.reduce((n, l) => n + l.qty, 0);
+  const subtotal = cart.reduce((n, l) => n + l.qty * byId[l.id].price, 0);
+  const delivery = !subtotal || subtotal >= SHOP.freeDeliveryOver ? 0 : SHOP.deliveryFee;
+  return { count, subtotal, delivery, total: subtotal + delivery };
+}
+function saveCart(bump) {
+  store.set(CART_KEY, cart);
+  updateBadge(bump);
+}
+function updateBadge(bump) {
+  const { count } = totals(), b = $('#badge');
+  b.textContent = count; b.hidden = !count;
+  $('#cart-link').setAttribute('aria-label', `Cart, ${count} item${count === 1 ? '' : 's'}`);
+  if (bump) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+}
+/* Returns how many were really added (a line is capped at MAX_QTY). */
+function addToCart(item) {
+  const same = cart.find(l => ['id','color','font','size','text'].every(k => l[k] === item[k]));
+  const before = same ? same.qty : 0;
+  const after = Math.min(MAX_QTY, before + item.qty);
+  if (same) same.qty = after; else cart.push({ ...item, lid: newLid(), qty: after });
+  saveCart(true);
+  return after - before;
+}
+function announceAdd(added, name) {
+  if (added) toast(`${name} added to your cart`, '<a href="#cart">View cart</a>');
+  else toast(`Limit is ${MAX_QTY} of each item. Message us for bulk orders.`, '<a href="#cart">View cart</a>');
+}
+
+let toastTimer;
+function toast(message, action = '') {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(message)}</span>${action}`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4500);
+}
+const hideToast = () => $('#toast').classList.remove('show');
+
+/* ---------- Shared pieces ---------- */
+function card(p) {
+  const action = p.sizes
+    ? `<a class="btn btn-primary btn-sm" href="#product-${p.id}">Choose size</a>`
+    : `<button type="button" class="btn btn-primary btn-sm" data-action="quick-add" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button>`;
+  return `<article class="card">
+    <a class="card-img" href="#product-${p.id}" aria-label="View ${esc(p.name)}">${productArt(p)}</a>
+    <div class="card-body"><span class="card-cat">${p.cat}</span><h3><a href="#product-${p.id}">${esc(p.name)}</a></h3>
+    <div class="card-foot"><span class="price">${rs(p.price)}</span>${action}</div></div></article>`;
+}
+const emptyState = (title, text) => `<div class="empty"><h2>${title}</h2><p class="muted">${text}</p><a class="btn btn-primary" href="#shop" data-action="shop-all">Shop now</a></div>`;
+const steps = () => `<ol class="steps">
+  <li><span class="step-n">1</span><h3>Pick a gift</h3><p>Choose the item, colour and lettering. The preview shows your name as you type.</p></li>
+  <li><span class="step-n">2</span><h3>Place your order</h3><p>Add your delivery details, then send the order to us on WhatsApp so we can confirm the wording.</p></li>
+  <li><span class="step-n">3</span><h3>Pay at your door</h3><p>We make it to order. You pay in cash when the parcel arrives.</p></li></ol>`;
+const summaryRows = t => `<div class="row"><span>Subtotal</span><span>${rs(t.subtotal)}</span></div>
+  <div class="row"><span>Delivery</span><span>${t.delivery ? rs(t.delivery) : 'Free'}</span></div>
+  <div class="row total"><span>Total</span><span>${rs(t.total)}</span></div>`;
+const optionLine = l => [l.color, l.size && 'Size ' + l.size, LETTERING[l.font].label + ' lettering'].filter(Boolean).join(' · ');
+
+/* ---------- Views ---------- */
+const hero = { id:'name-mug', text:'' };
+const heroArt = () => productArt(byId[hero.id], { text: hero.text || byId[hero.id].sample });
+const freshFilters = () => ({ q:'', cat:'All', occasion:'', sort:'featured' });
+let filters = freshFilters();
+let draft = null;
+const newDraft = (p, extra = {}) => ({ id:p.id, color:p.colors[0].name, font:p.font, size:'', text:'', qty:1, ...extra });
+
+function viewHome() {
+  const featured = PRODUCTS.slice(0, 8);
+  const tiles = CATEGORIES.map(cat => {
+    const list = PRODUCTS.filter(p => p.cat === cat);
+    return `<button type="button" class="cat" data-action="category" data-cat="${cat}">${productArt(list[0], { text: list[0].sample })}<span>${cat}<small>${list.length} gifts</small></span></button>`;
+  }).join('');
+  const picks = ['name-mug','name-cushion','name-necklace','led-lamp'].map(id =>
+    `<button type="button" class="chip" data-action="hero-pick" data-id="${id}" aria-pressed="${hero.id === id}">${{'name-mug':'Mug','name-cushion':'Cushion','name-necklace':'Necklace','led-lamp':'Lamp'}[id]}</button>`).join('');
+  return `<section class="hero"><div class="wrap">
+    <div class="hero-copy">
+      <p class="urdu" lang="ur" dir="rtl">تحفہ، آپ کے نام</p>
+      <h1>Gifts that carry <em>their name.</em></h1>
+      <p class="lead">Personalised mugs, jewellery, frames and gift boxes, made to order and delivered across Pakistan. Pay cash when it arrives.</p>
+      <div class="actions"><a class="btn btn-gold" href="#shop" data-action="shop-all">Shop Now</a><button type="button" class="btn btn-ghost" data-action="how">How it works</button></div>
+      <ul class="hero-points"><li>${icon('cash')}Cash on Delivery</li><li>${icon('pen')}Live name preview</li><li>${icon('chat')}Order help on WhatsApp</li></ul>
+    </div>
+    <div class="studio">
+      <div class="studio-art"><div id="hero-art">${heroArt()}</div><span class="live-flag">Live preview</span></div>
+      <div class="gift-tag"><label for="hero-name">To:</label><input id="hero-name" type="text" maxlength="12" placeholder="Type a name" autocomplete="off" value="${esc(hero.text)}"></div>
+      <div class="studio-row">${picks}<button type="button" class="btn btn-gold btn-sm" data-action="hero-go">Personalise this gift</button></div>
+    </div></div></section>
+
+  <section class="wrap section"><div class="section-head"><div><h2>Shop by category</h2></div></div><div class="cats">${tiles}</div></section>
+
+  <section class="wrap section"><div class="section-head"><div><h2>Featured gifts</h2><p>Every piece can be made personal.</p></div><a class="btn btn-line btn-sm" href="#shop" data-action="shop-all">View all ${PRODUCTS.length} gifts</a></div><div class="grid">${featured.map(card).join('')}</div></section>
+
+  <section class="wrap section"><div class="section-head"><div><h2>Shop by occasion</h2></div></div><div class="chips">${OCCASIONS.map(o => `<button type="button" class="chip" data-action="occasion" data-occasion="${o}">${o}</button>`).join('')}</div></section>
+
+  <section class="wrap section" id="how"><div class="section-head"><div><h2>How it works</h2></div></div>${steps()}</section>
+
+  <section class="wrap section"><div class="band"><div><h2>Need something special?</h2><p>Ask about bulk orders for weddings, offices and events, or learn how we work.</p></div><div class="actions"><a class="btn btn-primary" href="#contact">Contact us</a><a class="btn btn-line" href="#about">About Giftify</a></div></div></section>`;
+}
+
+function viewShop() {
+  const chips = ['All', ...CATEGORIES].map(c => `<button type="button" class="chip" data-action="filter-cat" data-cat="${c}" aria-pressed="${filters.cat === c}">${c}</button>`).join('');
+  const sorts = [['featured','Sort: Featured'],['low','Price: low to high'],['high','Price: high to low']];
+  return `<div class="wrap page"><div class="page-title"><h1>Shop gifts</h1><p>Pick something, then add the name that makes it theirs.</p></div>
+    <div class="toolbar">
+      <div class="search">${icon('search')}<input id="search" type="search" placeholder="Search mugs, frames, necklace…" aria-label="Search gifts" autocomplete="off" value="${esc(filters.q)}"></div>
+      <select id="occasion" aria-label="Filter by occasion"><option value="">All occasions</option>${OCCASIONS.map(o => `<option ${filters.occasion === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+      <select id="sort" aria-label="Sort gifts">${sorts.map(([v, t]) => `<option value="${v}" ${filters.sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="chips" id="cat-chips">${chips}</div>
+    <div class="result-line" id="result-line" aria-live="polite"></div>
+    <div id="results"></div></div>`;
+}
+function filteredProducts() {
+  const words = filters.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = PRODUCTS.filter(p => {
+    const hay = [p.name, p.cat, p.blurb, p.material, ...p.tags].join(' ').toLowerCase();
+    return (filters.cat === 'All' || p.cat === filters.cat)
+      && (!filters.occasion || p.tags.includes(filters.occasion))
+      && words.every(w => hay.includes(w));
+  });
+  if (filters.sort === 'low') list.sort((a, b) => a.price - b.price);
+  if (filters.sort === 'high') list.sort((a, b) => b.price - a.price);
+  return list;
+}
+function renderResults() {
+  const list = filteredProducts();
+  const active = filters.q || filters.occasion || filters.cat !== 'All';
+  $('#result-line').innerHTML = `<span>${list.length} gift${list.length === 1 ? '' : 's'}</span>${active ? '<button type="button" class="link-btn" data-action="clear-filters">Clear filters</button>' : ''}`;
+  $('#results').innerHTML = list.length ? `<div class="grid">${list.map(card).join('')}</div>`
+    : '<div class="empty"><h2>No gifts match</h2><p class="muted">Try another word, or clear the filters to see everything.</p><button type="button" class="btn btn-primary" data-action="clear-filters">Show all gifts</button></div>';
+  fitText($('#results'));
+}
+
+function viewProduct(id) {
+  const p = byId[id];
+  if (!draft || draft.id !== id) draft = newDraft(p);
+  const related = [...PRODUCTS.filter(x => x.cat === p.cat && x.id !== id), ...PRODUCTS.filter(x => x.cat !== p.cat)].slice(0, 4);
+  return `<div class="wrap page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span>/</span><a href="#shop" data-action="shop-all">Shop</a><span>/</span><span>${esc(p.name)}</span></nav>
+    <div class="detail">
+      <div class="detail-media"><div class="detail-art" id="preview"></div><p class="note" id="preview-note"></p></div>
+      <form class="detail-info" id="product-form" novalidate>
+        <div><span class="card-cat">${p.cat}</span><h1>${esc(p.name)}</h1></div>
+        <span class="price">${rs(p.price)}</span>
+        <p class="muted">${esc(p.blurb)}</p>
+        <div class="field"><label class="label" for="p-text"><span>${p.label} <span class="opt">(optional)</span></span><span class="count" id="p-count">${draft.text.length}/${p.max}</span></label>
+          <input type="text" id="p-text" maxlength="${p.max}" placeholder="e.g. ${esc(p.sample)}" autocomplete="off" value="${esc(draft.text)}">
+          <span class="help">Check your spelling. Leave this blank if you want to confirm the wording on WhatsApp.</span></div>
+        <fieldset><legend>Lettering style</legend><div class="chips">${Object.entries(LETTERING).map(([k, L]) => `<button type="button" class="chip" style="font-family:${L.family};font-weight:${L.weight}" data-action="font" data-value="${k}" aria-pressed="${draft.font === k}">${L.label}</button>`).join('')}</div></fieldset>
+        <fieldset><legend>Colour: <span id="color-name">${draft.color}</span></legend><div class="swatches">${p.colors.map(c => `<button type="button" class="swatch" style="background:${c.metal ? `linear-gradient(135deg,${c.metal.join(',')})` : c.hex}" data-action="color" data-value="${c.name}" aria-label="${c.name}" title="${c.name}" aria-pressed="${draft.color === c.name}"></button>`).join('')}</div></fieldset>
+        ${p.sizes ? `<fieldset id="size-set"><legend>Size</legend><div class="chips">${p.sizes.map(s => `<button type="button" class="chip" data-action="size" data-value="${s}" aria-pressed="${draft.size === s}">${s}</button>`).join('')}</div><p class="error" id="size-error" role="alert"></p></fieldset>` : ''}
+        <div class="field"><span class="label">Quantity</span><div class="stepper"><button type="button" data-action="draft-qty" data-delta="-1" aria-label="Decrease quantity" ${draft.qty <= 1 ? 'disabled' : ''}>−</button><output id="d-qty">${draft.qty}</output><button type="button" data-action="draft-qty" data-delta="1" aria-label="Increase quantity" ${draft.qty >= MAX_QTY ? 'disabled' : ''}>+</button></div></div>
+        <div class="buy-row"><button type="submit" class="btn btn-primary">Add to cart</button><button type="button" class="btn btn-line" data-action="buy-now">Buy now</button></div>
+        <a class="btn btn-wa" ${waAttrs(`Assalam-o-Alaikum Giftify! I have a question about the ${p.name} (${rs(p.price)}).`)}>${icon('chat')}Ask about this on WhatsApp</a>
+        <ul class="facts"><li>${icon('check')}<span>${esc(p.material)}</span></li>
+          ${p.photo ? `<li>${icon('chat')}<span>Send us your photo on WhatsApp after you order. The picture in the preview is a placeholder.</span></li>` : ''}
+          <li>${icon('clock')}<span>Made to order, usually ready in ${SHOP.makingTime} before delivery.</span></li>
+          <li>${icon('truck')}<span>Delivery ${rs(SHOP.deliveryFee)}. Free on orders of ${rs(SHOP.freeDeliveryOver)} or more.</span></li>
+          <li>${icon('cash')}<span>Pay with Cash on Delivery.</span></li></ul>
+      </form>
+    </div>
+    <section class="section"><div class="section-head"><h2>You may also like</h2></div><div class="grid">${related.map(card).join('')}</div></section></div>`;
+}
+function updatePreview() {
+  const p = byId[draft.id], typed = cleanText(draft.text);
+  $('#preview').innerHTML = productArt(p, { color: draft.color, font: draft.font, text: typed || p.sample });
+  $('#preview-note').textContent = typed ? 'Illustrated preview. The finished item may look slightly different.' : 'Showing a sample name. Type yours to see it here.';
+  fitText($('#preview'));
+}
+function submitProduct(buyNow) {
+  const p = byId[draft.id];
+  if (p.sizes && !draft.size) {
+    $('#size-error').textContent = 'Choose a size to continue.';
+    $('#size-set').scrollIntoView({ block:'center', behavior:'smooth' });
+    $('#size-set button').focus({ preventScroll:true });
+    return;
+  }
+  const added = addToCart({ id:p.id, color:draft.color, font:draft.font, size:draft.size, text:cleanText(draft.text), qty:draft.qty });
+  if (buyNow) go('checkout'); else announceAdd(added, p.name);
+}
+
+function viewCart() {
+  if (!cart.length) return `<div class="wrap page">${emptyState('Your cart is empty', 'Find a gift and add a name to it.')}</div>`;
+  const t = totals(), left = SHOP.freeDeliveryOver - t.subtotal;
+  const lines = cart.map(l => {
+    const p = byId[l.id];
+    return `<article class="line">
+      <a class="line-img" id="img-${l.lid}" href="#product-${p.id}" aria-label="View ${esc(p.name)}">${productArt(p, { color:l.color, font:l.font, text:l.text })}</a>
+      <div class="line-main">
+        <div class="line-top"><div><h3><a href="#product-${p.id}">${esc(p.name)}</a></h3><p class="line-meta">${optionLine(l)}<br>${rs(p.price)} each</p></div><span class="price">${rs(p.price * l.qty)}</span></div>
+        <label class="line-label">Text on this gift<input type="text" id="text-${l.lid}" data-line-text="${l.lid}" maxlength="${p.max}" placeholder="Confirm on WhatsApp" autocomplete="off" value="${esc(l.text)}"></label>
+        <div class="line-actions"><div class="stepper">
+          <button type="button" id="dec-${l.lid}" data-action="qty" data-lid="${l.lid}" data-delta="-1" aria-label="Decrease quantity of ${esc(p.name)}" ${l.qty <= 1 ? 'disabled' : ''}>−</button><output>${l.qty}</output>
+          <button type="button" id="inc-${l.lid}" data-action="qty" data-lid="${l.lid}" data-delta="1" aria-label="Increase quantity of ${esc(p.name)}" ${l.qty >= MAX_QTY ? 'disabled' : ''}>+</button></div>
+          <button type="button" class="remove" data-action="remove" data-lid="${l.lid}">${icon('trash')}Remove</button></div>
+      </div></article>`;
+  }).join('');
+  return `<div class="wrap page"><div class="page-title"><h1>Your cart</h1><p>${t.count} item${t.count === 1 ? '' : 's'}, saved on this device.</p></div>
+    <div class="two-col"><div class="lines">${lines}</div>
+    <aside class="summary"><h3>Order summary</h3>
+      <div class="progress"><span>${left > 0 ? `Add <b>${rs(left)}</b> more for free delivery.` : '<b>You have free delivery.</b>'}</span><div class="bar"><i style="width:${Math.min(100, t.subtotal / SHOP.freeDeliveryOver * 100)}%"></i></div></div>
+      ${summaryRows(t)}
+      <a class="btn btn-primary btn-block" href="#checkout">Proceed to checkout</a>
+      <a class="btn btn-line btn-block" href="#shop" data-action="shop-all">Continue shopping</a></aside></div></div>`;
+}
+
+/* ---------- Forms and validation ---------- */
+const checkoutData = { name:'', phone:'', city:'', otherCity:'', address:'', notes:'' };
+const contactData = { cname:'', cphone:'', topic:'A question about a gift', message:'' };
+function normalizePhone(v) {
+  const m = String(v).replace(/[\s\-()]/g, '').match(/^(?:\+92|0092|92|0)(3\d{9})$/);
+  return m ? '0' + m[1] : '';
+}
+const validName = v => /^[\p{L}\p{M} .'’-]{3,60}$/u.test(v) && (v.match(/\p{L}/gu) || []).length >= 3;
+const RULES = {
+  name:      v => !v ? 'Enter your full name.' : validName(v) ? '' : 'Enter at least 3 letters, without numbers or symbols.',
+  phone:     v => !v ? 'Enter your mobile number.' : normalizePhone(v) ? '' : 'Enter a Pakistani mobile number, like 03XX XXXXXXX (11 digits).',
+  city:      v => v ? '' : 'Choose your city.',
+  otherCity: (v, d) => d.city !== 'Other' ? '' : /^[\p{L}\p{M} .'-]{2,40}$/u.test(v) ? '' : 'Enter your city or town name.',
+  address:   v => v.length >= 10 && /\p{L}/u.test(v) ? '' : 'Enter your full address with house number, street and area (at least 10 characters).',
+  cname:     v => validName(v) ? '' : 'Enter your name (at least 3 letters).',
+  cphone:    v => normalizePhone(v) ? '' : 'Enter a Pakistani mobile number, like 03XX XXXXXXX (11 digits).',
+  message:   v => v.length >= 10 ? '' : 'Write a message of at least 10 characters.'
+};
+function checkField(el, data) {
+  const key = el.name, msg = RULES[key] ? RULES[key](cleanText(data[key]), data) : '';
+  el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  const out = $(`#err-${key}`);
+  if (out) out.textContent = msg;
+  return !msg;
+}
+function validateForm(form, data) {
+  let first = null;
+  $$('[name]', form).forEach(el => {
+    if (!RULES[el.name]) return;
+    data[el.name] = el.value;
+    if (!checkField(el, data) && !first) first = el;
+  });
+  if (first) first.focus();
+  return !first;
+}
+function field(data, key, label, { type = 'text', full = false, attrs = '', control = '', optional = false, id = '' } = {}) {
+  const common = `id="f-${key}" name="${key}" aria-describedby="err-${key}" ${attrs}`;
+  const input = control === 'textarea' ? `<textarea ${common}>${esc(data[key])}</textarea>`
+    : control ? `<select ${common}>${control}</select>`
+    : `<input type="${type}" ${common} value="${esc(data[key])}">`;
+  return `<div class="field ${full ? 'full' : ''}" ${id ? `id="${id}"` : ''}><label class="label" for="f-${key}"><span>${label}${optional ? ' <span class="opt">(optional)</span>' : ''}</span></label>${input}<span class="error" id="err-${key}"></span></div>`;
+}
+
+function viewCheckout() {
+  if (!cart.length) return `<div class="wrap page">${emptyState('Nothing to check out yet', 'Add a gift to your cart first.')}</div>`;
+  const t = totals();
+  const cityOptions = `<option value="">Select your city</option>${[...CITIES, 'Other'].map(c => `<option value="${c}" ${checkoutData.city === c ? 'selected' : ''}>${c}</option>`).join('')}`;
+  const mini = cart.map(l => { const p = byId[l.id]; return `<div class="mini">${productArt(p, { color:l.color, font:l.font, text:l.text })}<div><b>${esc(p.name)} × ${l.qty}</b><span class="muted">${l.text ? '“' + esc(l.text) + '”' : 'Wording to confirm'}</span></div><strong>${rs(p.price * l.qty)}</strong></div>`; }).join('');
+  return `<div class="wrap page"><div class="page-title"><h1>Checkout</h1><p>Tell us where to deliver. You pay in cash when the parcel arrives.</p></div>
+    <div class="two-col"><div class="panel"><form class="form" id="checkout-form" novalidate>
+      ${field(checkoutData, 'name', 'Full name', { attrs:'autocomplete="name" maxlength="60"' })}
+      ${field(checkoutData, 'phone', 'Mobile number', { type:'tel', attrs:'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="03XX XXXXXXX"' })}
+      ${field(checkoutData, 'city', 'City', { full:true, control:cityOptions })}
+      ${field(checkoutData, 'otherCity', 'City or town name', { full:true, attrs:'maxlength="40"', id:'other-city' })}
+      ${field(checkoutData, 'address', 'Delivery address', { full:true, control:'textarea', attrs:'autocomplete="street-address" maxlength="250" placeholder="House number, street, area, nearby landmark"' })}
+      ${field(checkoutData, 'notes', 'Order notes', { full:true, control:'textarea', optional:true, attrs:'maxlength="300" placeholder="Gift message, preferred delivery time"' })}
+      <fieldset class="full"><legend>Payment method</legend><label class="pay"><input type="radio" name="payment" value="cod" checked><div><b>Cash on Delivery</b><span>Pay the rider when your order arrives. No online payment.</span></div>${icon('cash')}</label></fieldset>
+      <button type="submit" class="btn btn-primary btn-block full">Place order · ${rs(t.total)}</button>
+      <a class="btn btn-line btn-block full" href="#cart">Back to cart</a>
+    </form></div>
+    <aside class="summary"><h3>Your gifts</h3>${mini}${summaryRows(t)}</aside></div></div>`;
+}
+
+function makeOrderNo() {
+  const d = new Date(), two = n => String(n).padStart(2, '0');
+  return `GF-${two(d.getFullYear() % 100)}${two(d.getMonth() + 1)}${two(d.getDate())}-${1000 + Math.floor(Math.random() * 9000)}`;
+}
+function placeOrder() {
+  if (!cart.length) return go('checkout');
+  const d = Object.fromEntries(Object.entries(checkoutData).map(([k, v]) => [k, cleanText(v)]));
+  lastOrder = {
+    no: makeOrderNo(), placedAt: new Date().toISOString(), ...totals(),
+    items: cart.map(l => { const p = byId[l.id]; return { name:p.name, options:optionLine(l), text:l.text.trim(), qty:l.qty, amount:p.price * l.qty, photo:!!p.photo }; }),
+    customer: { name:d.name, phone:normalizePhone(d.phone), address:d.address, city: d.city === 'Other' ? d.otherCity : d.city, notes:d.notes }
+  };
+  store.set(ORDER_KEY, lastOrder);
+  cart = [];
+  saveCart();
+  checkoutData.notes = '';
+  hideToast();
+  go('order');
+}
+function orderMessage(o) {
+  const items = o.items.map((i, n) => `${n + 1}. ${i.name} x${i.qty} = ${rs(i.amount)}\n   ${i.options}\n   Text: ${i.text || 'to be confirmed'}`).join('\n');
+  const c = o.customer;
+  return `Assalam-o-Alaikum Giftify! Here is my order.\n\nOrder ${o.no}\n${items}\n\nSubtotal: ${rs(o.subtotal)}\nDelivery: ${o.delivery ? rs(o.delivery) : 'Free'}\nTotal (Cash on Delivery): ${rs(o.total)}\n\nName: ${c.name}\nPhone: ${c.phone}\nAddress: ${c.address}, ${c.city}${c.notes ? '\nNotes: ' + c.notes : ''}`;
+}
+const isOrder = o => !!(o && typeof o.no === 'string' && Array.isArray(o.items) && o.customer);
+function viewOrder() {
+  const o = lastOrder;
+  if (!isOrder(o)) return `<div class="wrap page">${emptyState('No order yet', 'When you place an order on this device, its details appear here.')}</div>`;
+  const c = o.customer, hasPhoto = o.items.some(i => i.photo);
+  return `<div class="wrap page"><div class="confirm">
+    <div class="confirm-head"><svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="m24 41 11 11 22-23"/></svg>
+      <h1>Thank you, ${esc(c.name.split(' ')[0])}!</h1><p class="muted">Your order confirmation number is</p><div class="order-no" id="order-no">${esc(o.no)}</div>
+      <p class="muted">${new Date(o.placedAt).toLocaleString('en-PK', { dateStyle:'medium', timeStyle:'short' })}</p></div>
+    <div class="send-box"><h3>One more step: send us your order</h3>
+      <p>Your order is saved on this device only. <b>We receive it when you send it to us on WhatsApp.</b> We then confirm your wording and delivery.${hasPhoto ? ' Attach your photo in the same chat.' : ''}</p>
+      <div class="actions"><a class="btn btn-wa" id="send-order" ${waAttrs(orderMessage(o))}>${icon('chat')}Send order on WhatsApp</a><button type="button" class="btn btn-line" data-action="copy-order">Copy order details</button></div>
+      <textarea class="copy-area" id="order-text" readonly hidden aria-label="Order details">${esc(orderMessage(o))}</textarea></div>
+    <div class="panel stack"><h3>Order details</h3>
+      ${o.items.map(i => `<div class="row"><div><b>${esc(i.name)} × ${i.qty}</b><div class="line-meta">${esc(i.options)}<br>${i.text ? 'Text: “' + esc(i.text) + '”' : 'Wording to be confirmed'}</div></div><span>${rs(i.amount)}</span></div>`).join('')}
+      ${summaryRows(o)}
+      <div class="progress"><b>Cash to pay on delivery: ${rs(o.total)}</b></div></div>
+    <div class="panel"><h3>Delivery to</h3><dl class="kv"><dt>Name</dt><dd>${esc(c.name)}</dd><dt>Phone</dt><dd>${esc(c.phone)}</dd><dt>Address</dt><dd>${esc(c.address)}</dd><dt>City</dt><dd>${esc(c.city)}</dd>${c.notes ? `<dt>Notes</dt><dd>${esc(c.notes)}</dd>` : ''}</dl></div>
+    <div class="actions" style="justify-content:center"><a class="btn btn-primary" href="#shop" data-action="shop-all">Continue shopping</a><a class="btn btn-line" href="#home">Back to home</a></div></div></div>`;
+}
+
+function viewAbout() {
+  const arts = ['name-mug','led-lamp','name-cushion','gift-hamper'].map(id => productArt(byId[id])).join('');
+  return `<div class="wrap page"><div class="split">
+    <div class="prose"><h1>A gift feels different with a name on it</h1>
+      <p>Giftify makes personalised gifts for the people in your life: a mug for your abbu, a necklace for your best friend, a nameplate for a family moving into a new home.</p>
+      <p>Each item is made to order. You choose the colour and lettering, see an illustrated preview, and confirm the wording with us on WhatsApp.</p>
+      <p>We keep payment simple. There is nothing to pay online. You pay in cash when your parcel arrives.</p>
+      <div class="actions"><a class="btn btn-primary" href="#shop" data-action="shop-all">Shop Now</a><a class="btn btn-line" href="#contact">Contact us</a></div></div>
+    <div class="collage">${arts}</div></div>
+    <section class="section"><div class="section-head"><h2>How an order works</h2></div>${steps()}</section></div>`;
+}
+
+function viewContact() {
+  const topics = ['A question about a gift','My order','Bulk or event order','Something else'].map(t => `<option ${contactData.topic === t ? 'selected' : ''}>${t}</option>`).join('');
+  return `<div class="wrap page"><div class="page-title"><h1>Contact us</h1><p>Ask about a gift, an order, or a bulk request for your wedding or office.</p></div>
+    <div class="contact-grid"><div class="stack">
+      <div class="panel stack"><h3>Chat on WhatsApp</h3><p class="muted">The quickest way to reach us. You can send photos for your gift in the same chat.</p>
+        <a class="btn btn-wa" ${waAttrs('Assalam-o-Alaikum Giftify! I have a question.')}>${icon('chat')}Open WhatsApp</a>
+        ${SHOP.whatsapp ? `<p>WhatsApp: <b style="user-select:all">+${waNumber()}</b></p>` : '<p class="setup">Shop owner: add your WhatsApp number in the SHOP settings. Until then, WhatsApp asks you to pick a contact.</p>'}
+        ${SHOP.email ? `<p>Email: <b style="user-select:all">${esc(SHOP.email)}</b></p>` : ''}</div>
+      <h3>Common questions</h3>
+      <details><summary>How does Cash on Delivery work?</summary><p>Place your order, send it to us on WhatsApp, and pay the rider in cash when the parcel arrives.</p></details>
+      <details><summary>How do I send my photo?</summary><p>After you place the order, tap “Send order on WhatsApp” and attach the photo in that chat.</p></details>
+      <details><summary>How long does it take?</summary><p>Gifts are usually ready in ${SHOP.makingTime}. Delivery time then depends on your city.</p></details>
+      <details><summary>Can I change the wording?</summary><p>Yes, before we start making your gift. Message us on WhatsApp with your order number.</p></details>
+      <details><summary>What are the delivery charges?</summary><p>${rs(SHOP.deliveryFee)} per order, and free on orders of ${rs(SHOP.freeDeliveryOver)} or more.</p></details>
+    </div>
+    <div class="panel"><form class="form" id="contact-form" novalidate>
+      <h2 class="full">Send a message</h2>
+      ${field(contactData, 'cname', 'Your name', { attrs:'autocomplete="name" maxlength="60"' })}
+      ${field(contactData, 'cphone', 'Mobile number', { type:'tel', attrs:'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="03XX XXXXXXX"' })}
+      ${field(contactData, 'topic', 'Topic', { full:true, control:topics })}
+      ${field(contactData, 'message', 'Message', { full:true, control:'textarea', attrs:'maxlength="600"' })}
+      <button type="submit" class="btn btn-primary btn-block full">Prepare WhatsApp message</button>
+      <div class="full" id="contact-result" aria-live="polite"></div>
+    </form></div></div></div>`;
+}
+
+/* ---------- Router ---------- */
+const VIEWS = { home:viewHome, shop:viewShop, product:viewProduct, cart:viewCart, checkout:viewCheckout, order:viewOrder, about:viewAbout, contact:viewContact };
+const TITLES = { shop:'Shop gifts', cart:'Your cart', checkout:'Checkout', order:'Order confirmation', about:'About', contact:'Contact' };
+let current = '';
+
+function render() {
+  let name = current, param = '';
+  if (current.startsWith('product-')) { name = 'product'; param = current.slice(8); }
+  const found = Object.hasOwn(VIEWS, name) && (name !== 'product' || Object.hasOwn(byId, param));
+  $('#app').innerHTML = found ? VIEWS[name](param)
+    : `<div class="wrap page">${emptyState('Page not found', 'This page does not exist. Browse the gifts instead.')}</div>`;
+  document.title = name === 'product' && found ? `${byId[param].name} | Giftify` : TITLES[name] ? `${TITLES[name]} | Giftify` : 'Giftify';
+  $$('#nav a').forEach(a => {
+    const target = a.getAttribute('href').slice(1);
+    if (target === (name === 'product' ? 'shop' : name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (name === 'shop') renderResults();
+  if (name === 'product' && found) updatePreview();
+  if (name === 'checkout' && cart.length) toggleOtherCity();
+  fitText($('#app'));
+}
+/* Re-draw the current page without losing the scroll position or keyboard focus. */
+function refresh() {
+  const focusId = document.activeElement?.id, y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  if (focusId) document.getElementById(focusId)?.focus({ preventScroll:true });
+}
+function show(route) {
+  current = route || 'home';
+  setMenu(false);
+  render();
+  window.scrollTo(0, 0);
+}
+function go(route) {
+  if (location.hash.slice(1) !== route) { try { location.hash = route; } catch (e) {} }
+  show(route);
+}
+function setMenu(open) {
+  $('#nav').classList.toggle('open', open);
+  $('.menu-btn').setAttribute('aria-expanded', open);
+}
+function toggleOtherCity() {
+  $('#other-city').hidden = checkoutData.city !== 'Other';
+}
+function openShop(extra = {}) {
+  filters = { ...freshFilters(), ...extra };
+  go('shop');
+}
+const press = (el, selector) => $$(selector).forEach(b => b.setAttribute('aria-pressed', b === el));
+
+/* ---------- Events ---------- */
+let lastRemoved = null;
+const ACTIONS = {
+  'menu': () => setMenu(!$('#nav').classList.contains('open')),
+  'search': () => { if (current !== 'shop') openShop(); setMenu(false); $('#search').focus(); },
+  'shop-all': () => { filters = freshFilters(); },
+  'category': el => openShop({ cat: el.dataset.cat }),
+  'occasion': el => openShop({ occasion: el.dataset.occasion }),
+  'how': () => $('#how').scrollIntoView({ behavior:'smooth' }),
+  'hero-pick': el => { hero.id = el.dataset.id; press(el, '.studio .chip'); $('#hero-art').innerHTML = heroArt(); fitText($('#hero-art')); },
+  'hero-go': () => { const p = byId[hero.id]; draft = newDraft(p, { text: cleanText(hero.text).slice(0, p.max) }); go('product-' + p.id); },
+  'filter-cat': el => { filters.cat = el.dataset.cat; press(el, '#cat-chips .chip'); renderResults(); },
+  'clear-filters': () => { filters = { ...freshFilters(), sort: filters.sort }; refresh(); },
+  'quick-add': el => { const p = byId[el.dataset.id]; announceAdd(addToCart({ id:p.id, color:p.colors[0].name, font:p.font, size:'', text:'', qty:1 }), p.name); },
+  'font': el => { draft.font = el.dataset.value; press(el, '[data-action="font"]'); updatePreview(); },
+  'color': el => { draft.color = el.dataset.value; press(el, '.swatch'); $('#color-name').textContent = draft.color; updatePreview(); },
+  'size': el => { draft.size = el.dataset.value; press(el, '[data-action="size"]'); $('#size-error').textContent = ''; },
+  'draft-qty': el => {
+    draft.qty = clampQty(draft.qty + Number(el.dataset.delta));
+    $('#d-qty').textContent = draft.qty;
+    $$('[data-action="draft-qty"]').forEach(b => b.disabled = Number(b.dataset.delta) < 0 ? draft.qty <= 1 : draft.qty >= MAX_QTY);
+  },
+  'buy-now': () => submitProduct(true),
+  'qty': el => {
+    const line = cart.find(l => l.lid === el.dataset.lid);
+    if (!line) return;
+    line.qty = clampQty(line.qty + Number(el.dataset.delta));
+    saveCart(); refresh();
+  },
+  'remove': el => {
+    const index = cart.findIndex(l => l.lid === el.dataset.lid);
+    if (index < 0) return;
+    const [line] = cart.splice(index, 1);
+    lastRemoved = { line, index };
+    saveCart(); refresh();
+    toast(`${byId[line.id].name} removed`, '<button type="button" data-action="undo">Undo</button>');
+  },
+  'undo': () => {
+    if (!lastRemoved) return;
+    const { line, index } = lastRemoved;
+    lastRemoved = null;
+    cart.splice(index, 0, line);
+    saveCart(true); hideToast(); refresh();
+  },
+  'copy-order': () => {
+    const area = $('#order-text');
+    const fallback = () => { area.hidden = false; area.focus(); area.select(); toast('Select the text below and copy it'); };
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(area.value).then(() => toast('Order details copied'), fallback);
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (el && typeof ACTIONS[el.dataset.action] === 'function') ACTIONS[el.dataset.action](el);
+  const link = e.target.closest('a[href^="#"]');
+  if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+    e.preventDefault();
+    if (link.closest('#toast')) hideToast();
+    go(link.getAttribute('href').slice(1));
+  }
+});
+
+function onField(e) {
+  const el = e.target, form = el.form;
+  if (el.id === 'hero-name') { hero.text = el.value; $('#hero-art').innerHTML = heroArt(); fitText($('#hero-art')); }
+  else if (el.id === 'search') { filters.q = el.value; renderResults(); }
+  else if (el.id === 'sort' || el.id === 'occasion') { filters[el.id] = el.value; renderResults(); }
+  else if (el.id === 'p-text') { draft.text = el.value; $('#p-count').textContent = `${el.value.length}/${el.maxLength}`; updatePreview(); }
+  else if (el.dataset.lineText) {
+    const line = cart.find(l => l.lid === el.dataset.lineText);
+    if (!line) return;
+    line.text = el.value;
+    saveCart();
+    const box = $('#img-' + line.lid);
+    box.innerHTML = productArt(byId[line.id], { color:line.color, font:line.font, text:line.text });
+    fitText(box);
+  } else if (form && (form.id === 'checkout-form' || form.id === 'contact-form') && el.name && el.type !== 'radio') {
+    const data = form.id === 'checkout-form' ? checkoutData : contactData;
+    data[el.name] = el.value;
+    if (el.name === 'city') toggleOtherCity();
+    if (el.getAttribute('aria-invalid') === 'true') checkField(el, data);
+    if (form.id === 'contact-form') $('#contact-result').innerHTML = '';
+  }
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT') onField(e); });
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (form.id === 'product-form') submitProduct(false);
+  if (form.id === 'checkout-form' && validateForm(form, checkoutData)) placeOrder();
+  if (form.id === 'contact-form') {
+    $('#contact-result').innerHTML = '';
+    if (!validateForm(form, contactData)) return;
+    const d = contactData;
+    const text = `Assalam-o-Alaikum Giftify!\nTopic: ${d.topic}\nName: ${cleanText(d.cname)}\nPhone: ${normalizePhone(d.cphone)}\n\n${d.message.trim()}`;
+    $('#contact-result').innerHTML = `<div class="send-box"><p><b>Your message is ready.</b> It is sent only after you press send in WhatsApp.</p><a class="btn btn-wa" id="send-message" ${waAttrs(text)}>${icon('chat')}Continue to WhatsApp</a></div>`;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+window.addEventListener('hashchange', () => { const r = location.hash.slice(1) || 'home'; if (r !== current) show(r); });
+window.addEventListener('storage', e => {
+  if (e.key !== CART_KEY) return;
+  cart = cleanCart(store.get(CART_KEY, []));
+  updateBadge();
+  if (current === 'cart' || current === 'checkout') refresh();
+});
+
+/* ---------- Start ---------- */
+$$('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+$$('[data-logo]').forEach(el => el.outerHTML = LOGO);
+$$('[data-wa]').forEach(el => el.href = waLink('Assalam-o-Alaikum Giftify! I have a question about your gifts.'));
+$('#topbar').textContent = `Cash on Delivery · Free delivery from ${rs(SHOP.freeDeliveryOver)}`;
+$('#footer-cats').innerHTML = CATEGORIES.map(c => `<li><button type="button" data-action="category" data-cat="${c}">${c}</button></li>`).join('');
+$('#year').textContent = new Date().getFullYear();
+updateBadge();
+show(location.hash.slice(1) || 'home');
+if (document.fonts) {
+  document.fonts.ready.then(() => fitText());
+  document.fonts.addEventListener?.('loadingdone', () => fitText());
+}
+})();
+</script>
+</body>
+</html>
